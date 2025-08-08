@@ -2,19 +2,14 @@ import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import Loader from "../Loader/Loader";
 import css from "./App.module.css";
 import { useState } from "react";
-import {
-  useQuery,
-  keepPreviousData,
-  useQueryClient,
-  useMutation,
-} from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import NoteList from "../NoteList/NoteList";
 import Pagination from "../Pagination/Pagination";
-import { fetchNotes, createNote, deleteNote } from "../../services/noteService";
+import { fetchNotes } from "../../services/noteService";
 import SearchBox from "../SearchBox/SearchBox";
 import { useDebouncedCallback } from "use-debounce";
 import Modal from "../Modal/Modal";
-import { NoteCreatePayload } from "../../types/note";
+
 import NoteForm from "../NoteForm/NoteForm";
 
 function App() {
@@ -43,39 +38,6 @@ function App() {
 
   const totalPages = data?.totalPages ?? 0;
 
-  const queryClient = useQueryClient();
-
-  const createMutation = useMutation({
-    mutationFn: (data: NoteCreatePayload) => createNote(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-      setIsModalOpen(!isModalOpen);
-    },
-    onError: (error) => {
-      console.error("Create note error:", error);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteNote(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-    onError: (error) => {
-      console.error("Delete note error:", error);
-    },
-  });
-
-  // Створення
-  const handleCreate = (formData: NoteCreatePayload) => {
-    createMutation.mutate(formData);
-  };
-
-  // Видалення
-  const handleDelete = (id: string) => {
-    deleteMutation.mutate(id);
-  };
-
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
@@ -98,9 +60,7 @@ function App() {
       </header>
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
-      {data && data?.notes.length >= 1 && (
-        <NoteList items={data.notes} onDelete={handleDelete} />
-      )}
+      {data && data?.notes.length >= 1 && <NoteList items={data.notes} />}
       {isModalOpen && (
         <Modal
           onClose={() => {
@@ -108,7 +68,6 @@ function App() {
           }}
         >
           <NoteForm
-            onCreate={handleCreate}
             onCancel={() => {
               setIsModalOpen(!isModalOpen);
             }}

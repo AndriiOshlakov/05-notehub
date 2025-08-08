@@ -2,6 +2,8 @@ import css from "./NoteForm.module.css";
 import { Formik, Form, Field, FormikHelpers, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { NoteCreatePayload, NoteTag } from "../../types/note";
+import { createNote } from "../../services/noteService";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface NoteFormValues {
   title: string;
@@ -27,18 +29,30 @@ const validationSchema = Yup.object().shape({
 });
 
 interface NoteFormProps {
-  onCreate: (note: NoteCreatePayload) => void;
   onCancel: () => void;
 }
 
-export default function NoteForm({ onCreate, onCancel }: NoteFormProps) {
+export default function NoteForm({ onCancel }: NoteFormProps) {
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: (data: NoteCreatePayload) => createNote(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      onCancel();
+    },
+    onError: (error) => {
+      console.error("Create note error:", error);
+    },
+  });
+
   const handleSubmit = (
     values: NoteFormValues,
     actions: FormikHelpers<NoteFormValues>
   ) => {
     console.log("Order data:", values);
+    createMutation.mutate(values);
     actions.resetForm();
-    onCreate(values);
   };
   return (
     <Formik
@@ -83,7 +97,7 @@ export default function NoteForm({ onCreate, onCancel }: NoteFormProps) {
             Cancel
           </button>
           <button type="submit" className={css.submitButton} disabled={false}>
-            Create note
+            {createMutation.isPending ? "Creating..." : "Create note"}
           </button>
         </div>
       </Form>

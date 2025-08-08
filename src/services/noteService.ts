@@ -1,10 +1,10 @@
 import axios from "axios";
-import { NoteCreatePayload, Post } from "../types/note";
+import { NoteCreatePayload, Note } from "../types/note";
 
 const myPostsKey = import.meta.env.VITE_NOTEHUB_TOKEN;
 
 interface PostsHttpResponse {
-  notes: Post[];
+  notes: Note[];
   totalPages: number;
 }
 
@@ -30,14 +30,14 @@ export const fetchNotes = async (
 
 // createNote виконує запит для створення нової нотатки на сервері
 
-export const createNote = async (note: NoteCreatePayload): Promise<Post[]> => {
-  const res = await axios.post<Post[]>(BASE_URL, note, { headers });
+export const createNote = async (note: NoteCreatePayload): Promise<Note> => {
+  const res = await axios.post<Note>(BASE_URL, note, { headers });
   return res.data;
 };
 
 // deleteNote виконує запит для видалення нотатки за заданим ідентифікатором
-export const deleteNote = async (id: string): Promise<Post[]> => {
-  const res = await axios.delete<Post[]>(`${BASE_URL}/${id}`, {
+export const deleteNote = async (id: string): Promise<Note> => {
+  const res = await axios.delete<Note>(`${BASE_URL}/${id}`, {
     headers,
   });
   return res.data;
